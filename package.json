@@ -84,6 +84,7 @@
     "simple-icons": "^16.33.0"
   },
   "scripts": {
+    "verify": "node --check lib/client.js && node --check lib/index.js && npm test",
     "test": "node test/host.mjs && node --import ./test/register.mjs test/client.mjs"
   }
 }

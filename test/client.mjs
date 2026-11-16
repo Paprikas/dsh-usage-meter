@@ -56,7 +56,9 @@ async function loadClient() {
     if (id === 'react') return require('react')
     if (id === 'react/jsx-runtime') return require('react/jsx-runtime')
     if (id === 'react-dom') return require('react-dom')
-    if (id === '@deepseek-ai/dsh-client-ui-primitives') return primitives
+    // Harness 0.2.2 removed this hook. Never let the older test dependency
+    // hide a regression that would crash the current browser bundle.
+    if (id === '@deepseek-ai/dsh-client-ui-primitives') return { ...primitives, useAnchoredPosition: undefined }
     throw new Error(`unexpected client require: ${id}`)
   })
   return { exports, descriptor }
@@ -311,10 +313,13 @@ const panel = () => globalThis.document.querySelector('.um_panel')
   const opened = panel()
   assert.ok(opened, 'resting on the row opens the panel')
   assert.equal(opened.getAttribute('role'), 'dialog', 'the panel is a dialog')
-  // A panel that exists but was never positioned renders invisible, which is
-  // exactly what an unanchored row looks like from the outside.
-  assert.notEqual(opened.style.visibility, 'hidden', 'the panel is actually placed, not parked off-screen')
-  assert.ok(opened.getAttribute('style') !== '', 'it carries a computed position')
+  // jsdom cannot lay out CSS anchors; verify the wiring, not visual placement.
+  const anchorName = badge.style.getPropertyValue('--um-anchor')
+  assert.match(anchorName, /^--um-[a-zA-Z0-9_-]+$/, 'the trigger owns a valid CSS anchor name')
+  assert.equal(opened.style.getPropertyValue('--um-anchor'), anchorName, 'the portal targets its trigger')
+  assert.ok(internals.css.includes('anchor-name:var(--um-anchor)'), 'the trigger declares its anchor')
+  assert.ok(internals.css.includes('position-anchor:var(--um-anchor)'), 'the panel uses CSS anchor positioning')
+  assert.notEqual(opened.style.visibility, 'hidden', 'the panel is not left hidden')
   assert.ok(
     globalThis.document.querySelector('.um_badge') !== null && opened.parentElement === globalThis.document.body,
     'the panel is portaled to the body rather than trapped inside the sidebar',

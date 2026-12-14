@@ -310,7 +310,7 @@ function state() {
   assert.ok(snapshot.deepseekFetchedAt > 0, 'the wallet read carries its own timestamp')
   assert.deepEqual(
     account.seen[0],
-    { version: 'dsh-usage-meter@0.7.0', locale: 'ru-RU', timezoneOffsetSeconds: 10800 },
+    { version: 'dsh-usage-meter@0.7.3', locale: 'ru-RU', timezoneOffsetSeconds: 10800 },
     'Platform is told the requesting UI, not the host process',
   )
 
@@ -633,7 +633,7 @@ for (const [label, result] of [
 // --- the state file is the activation breadcrumb ----------------------------
 {
   const recorded = state()
-  assert.equal(recorded.hostVersion, '0.7.0', 'the state file carries the plugin version')
+  assert.equal(recorded.hostVersion, '0.7.3', 'the state file carries the plugin version')
   assert.ok(recorded.imported, 'the module-evaluation stage is recorded')
   assert.ok(recorded.applied, 'the applied stage is recorded')
   assert.ok(recorded.injected, 'the injected stage is recorded')

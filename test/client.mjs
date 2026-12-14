@@ -21,6 +21,8 @@ function installDom() {
     pretendToBeVisual: true,
   })
   const { window } = dom
+  // React only honors the act() warnings guard when the flag is set.
+  globalThis.IS_REACT_ACT_ENVIRONMENT = true
   for (const [key, value] of Object.entries({
     window,
     document: window.document,
@@ -541,6 +543,8 @@ for (const argon of [undefined, null]) {
   assert.ok(badge.querySelector('.um_icon'), 'a broken read still shows which provider failed')
   assert.match(badge.textContent, /—%/, 'without inventing a number')
   assert.match(badge.getAttribute('aria-label'), /Sign in to OpenAI Codex again/, 'while naming what went wrong')
+  await click(view.act, badge)
+  assert.match(panel().textContent, /Sign in to OpenAI Codex again/, 'the panel explains the failure even without quota data')
 
   await view.unmount()
 }

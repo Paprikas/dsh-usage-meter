@@ -414,6 +414,24 @@ function state() {
   reset_choices()
 }
 
+// --- a second toggle keeps the first provider's stored choice ----------------
+{
+  const store = credentialsStore()
+  const { handler, disposers } = mount({ credentials: store })
+  const net = stubFetch()
+  await handler('preferences', { visible: { openrouter: false } })
+  const second = await handler('preferences', { visible: { deepseek: false } })
+  net.restore()
+  assert.equal(second.ok, true, 'the second preference is accepted')
+  assert.deepEqual(
+    second.value.visible,
+    { codex: true, openrouter: false, deepseek: false, gemini: true, zai: true },
+    'toggling another provider keeps the first one off instead of resurrecting it',
+  )
+  for (const dispose of disposers) dispose()
+  reset_choices()
+}
+
 // --- the row config seeds the defaults -------------------------------------
 {
   const store = credentialsStore()
